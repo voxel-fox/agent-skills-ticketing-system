@@ -6,6 +6,4 @@ the `local-tickets` skill. **Agents own the full ticket lifecycle** (the user do
 edit `tickets/` manually): open or update the relevant ticket before coding, keep it open
 only while active, close it once standing gates and `git diff --check` pass, and reopen
 from `CLOSED.md` (or open a linked follow-up) when follow-up changes or bugs arise.
-Preserve planning vs. implementation boundaries. When committing, commit early as
-`#NNNN (wip): ...` checkpoints (`#NNNN: ...` when complete), leave Git author and
-committer settings untouched, and include an `Agent: <exact-model>` Git trailer.
+Preserve planning vs. implementation boundaries. **Commit policy:** `<authorized on working branch | ask before committing>`—when committing, commit early as `#NNNN (wip): ...` checkpoints (`#NNNN: ...` when complete), leave Git author and committer settings untouched, and include an `Agent: <exact-model>` Git trailer.
