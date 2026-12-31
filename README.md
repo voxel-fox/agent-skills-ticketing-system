@@ -4,21 +4,25 @@ A pure-Markdown, zero-dependency local ticketing skill (`local-tickets`) for AI 
 
 ## What this is (and isn't)
 
-`local-tickets` is a lightweight proxy for a human developer ticket system. It helps coding agents turn conversational prompts into structured, reviewable work, keep state and decisions consistent across sessions and models, and let humans choose between upfront ticket refinement or fast sign-off.
+`local-tickets` is an under-the-hood work tracker for coding agents—not a board humans have to monitor or groom. It turns conversational direction into crisp, reviewable briefs and durable receipts across sessions, models, and orchestrated worker runs while protecting human focus from ticket-admin noise.
 
 **Non-goals:**
 - **No runtime, CLI, or database:** Plain Markdown files only, with zero external dependencies.
-- **No project-management bloat:** No story points, time estimates, sprints, or assignees.
 - **Not a replacement for verification:** Tickets structure acceptance criteria and record evidence, but they do not substitute for automated tests, CI, or code review.
+- **Not for one-off chores or non-Git workflows:** Built for multi-session, Git-backed software (or text/doc) projects where decisions and verification accumulate; skip it for ad-hoc tasks like moving or organizing files.
 
 ## Philosophy
 
-Agents are ephemeral; the repository is not. Every fresh session starts with no memory of what was tried, rejected, or verified. `tickets/` keeps one plain-text record of truth in the repo while minimizing tool calls and context reads:
+Agents are ephemeral; the repository is not. Even in a long-lived orchestrator thread, context compacts and backend workers start fresh with no memory of what was tried, rejected, or verified. `tickets/` keeps one plain-text record of truth in the repo while minimizing tool calls, context reads, and human attention cost:
 
-- **Context-economical board vs. archive:** [INDEX.md](skills/local-tickets/assets/tickets/INDEX.md) holds only active work (`Ready` and `Blocked / paused`) alongside `Next action` and `Next ticket`, so an agent can scan open state in one read without listing files or opening every ticket; [CLOSED.md](skills/local-tickets/assets/tickets/CLOSED.md) indexes closed work by `Area` with one-line outcomes, and bidirectional `Related:` links warn readers when closed work is extended or superseded.
-- **Agent-owned lifecycle:** Agents open, update, close, and reopen tickets end-to-end—humans don't edit `tickets/` manually. Tickets stay open while work is active, close as soon as acceptance criteria pass, and are reopened by the agent when follow-up changes or bugs are requested.
-- **Checkpoint commits:** When commits are authorized, agents commit early and often (`#NNNN (wip): ...`) rather than hoarding edits until close, keeping standing gates required before closing a ticket.
-- **Exact-model tracking:** Commits leave Git `user.name` and `user.email` untouched and add an `Agent: <exact-model>` Git trailer so history can be filtered and compared by model:
+- **Focus-first silent ownership:** Humans do not edit or monitor `tickets/`. Agents open, update, checkpoint-commit, close, reopen, and deprecate tickets silently under the hood—without ticket-admin check-ins or housekeeping narration.
+- **Orchestrator single-writer rule:** In orchestrator/multi-agent runs, only the coordinator edits `INDEX.md`, `CLOSED.md`, `deprecated/INDEX.md`, and mints `#NNNN` IDs (`Next ticket`). Workers treat their assigned ticket as their brief and either report back or append only to that ticket file, eliminating parallel ID collisions and board merge conflicts.
+- **Context-economical board vs. archive:** [INDEX.md](skills/local-tickets/assets/tickets/INDEX.md) holds strictly agent-actionable `Ready` work (actively worked tickets ordered at the top with `In progress:` in `Next action`) and true `Blocked / paused` waits (including unresolved human decisions—never parked under `Ready`). [CLOSED.md](skills/local-tickets/assets/tickets/CLOSED.md) stays **newest first** with coarse 1–2 token `Area` values and one-sentence outcomes (~≤150 chars); past ~150 closed rows, agents read the top ~30 rows or search by keyword. `- **Files:**` carries exact paths, and selective bidirectional `Related:` links warn readers when closed work depends on, extends, or supersedes another ticket.
+- **Out-of-scope human actions do not block closing:** Once agent-scoped work and local standing gates pass, agents close the ticket and record any pending human deploy, signing, or target-OS/hardware check concisely in `## Log` (reopening if issues arise).
+- **Autonomous, lossless deprecation:** When the user rejects an approach, drops a feature, or pivots product direction, agents autonomously distill durable lessons and retired codenames forward (into `AGENTS.md`, the active direction ticket, or `## Retired names` in `tickets/deprecated/INDEX.md`) and move obsolete tickets into lazily created `tickets/deprecated/` without asking permission. Nothing is deleted and IDs are never reused.
+- **Lean Markdown only:** Never store large logs, screenshots, or binary/build/test bundles (e.g., `.xcresult`) inside `tickets/`.
+- **Checkpoint commits by default:** Working-branch commits are authorized by default (never push without explicit instruction). Agents commit early and often (`#NNNN (wip): ...` mid-flight; `#NNNN: ...` when complete) unless a repository explicitly opts out with `ask before committing`.
+- **Exact-model tracking:** Commits leave Git `user.name` and `user.email` untouched and add an `Agent: <exact-model-id>` trailer (lowercase hyphenated model ID when known, or `unknown` if unexposed—never invented harness labels) so history can be filtered and compared by model:
 
 ```bash
 git log --format="%h %as [%(trailers:key=Agent,valueonly)] %s"
@@ -38,7 +42,7 @@ A short request (`"Export notes as flat Markdown files"`) becomes a scoped, self
 # 0004 — Export notes as flat Markdown files
 
 - **Status:** closed
-- **Area:** export / cli
+- **Area:** export
 - **Opened:** 2026-12-02
 - **Updated:** 2026-12-02
 - **Files:** `src/export.py`, `tests/test_export.py`
@@ -63,9 +67,25 @@ Non-goals: nested folder trees, zip archives, or overwriting files without `--fo
 
 ## Trade-offs & notes
 
-- **Concurrent branches / agents:** `tickets/INDEX.md` is a single shared file, so parallel branches or agents working at the same time may occasionally need a quick merge or re-sync on `INDEX.md`.
-- **Optional drift checks:** Agents normally keep the small Markdown files synchronized on their own; on larger repositories, you can add a tiny stdlib script to CI or standing gates to verify ticket `Status:` values match `INDEX.md` and `CLOSED.md`.
+- **Concurrent branches / agents:** Keep `INDEX.md`, `CLOSED.md`, and `Next ticket` single-writer (owned by the orchestrator/coordinator) so parallel worker runs never collide on IDs or merge conflicts.
+- **Zero-dependency design:** Keeping `local-tickets` pure Markdown avoids per-repo validation script drift. If a repo needs machine checks in CI, enforce them externally without coupling tickets to a legacy script schema.
 - **Zero README context overhead:** Installing via `npx skills add` or symlinking `skills/local-tickets/` only exposes `skills/local-tickets/` to agents—this README is strictly for humans.
+
+## Periodic human-wait check-ins
+
+Because humans do not monitor `INDEX.md`, a lightweight weekly scheduled task in any agent runtime can scan across repositories and surface only what needs human attention—keeping active coding sessions quiet.
+
+Example prompt:
+
+```text
+Scan each */tickets/INDEX.md in my projects directory and check `git status --porcelain`
+in each Git repo. Surface only items that genuinely need my attention: tickets in
+`Blocked / paused` waiting on human decisions/approvals/external unblocks, stale or
+superseded items ready to deprecate, and repos with large uncommitted backlogs.
+Group by project with at most one short bullet per item and a recommended action
+(decide, unblock, deprecate, or leave parked). If nothing needs attention, reply in
+one short line that all boards are clear.
+```
 
 ## License
 
