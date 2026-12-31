@@ -23,7 +23,7 @@ Manage repository-local Markdown tickets in `tickets/` with minimal context over
 
 1. Copy `assets/tickets/{INDEX,CLOSED,TEMPLATE}.md` into `tickets/`.
 2. Merge `assets/AGENTS-snippet.md` into `AGENTS.md` and document the repository's standing verification gates.
-3. Start `#0001` with the first real task—do not create a ceremonial setup-only ticket.
+3. Start `#0001` with the first real task—do not create a ceremonial setup-only ticket (for an already-underway repo, see §6).
 
 ## 3. Create and Maintain Tickets
 
@@ -52,3 +52,12 @@ Manage repository-local Markdown tickets in `tickets/` with minimal context over
 
 - **Authorized by default on working branch:** Commit early and often (`#NNNN (wip): description` mid-flight; `#NNNN: description` when complete) rather than hoarding changes for one commit at ticket close. Never push without explicit user instruction. Repositories may explicitly opt out with `ask before committing`. Avoid 1-line typo spam and stage intentionally (never `git add -A` over unrelated work). Standing gates remain required before closing a ticket.
 - **Model attribution:** Leave Git `user.name` and `user.email` untouched—never substitute fake model authors (such as `Model <org>`) for Git author or committer metadata. Record the model only in an `Agent: <exact-model-id>` Git trailer on every agent commit (lowercase hyphenated model ID when known, or `unknown` if genuinely unexposed) so history can be filtered and compared by model.
+
+## 6. Adopt Mid-Project, Upgrade, or Reorganize
+
+Run only when asked—do not auto-adopt or auto-migrate during unrelated feature work.
+
+1. Confirm the repository does not rely on an incompatible custom workflow or file-hash check before editing files outside `tickets/`.
+2. Copy or refresh `tickets/{INDEX,CLOSED,TEMPLATE}.md`, inspect existing build/test/CI scripts to record real standing verification gates when merging `assets/AGENTS-snippet.md` into `AGENTS.md` (or `CLAUDE.md`), and remove superseded local tracker docs/scripts and dead references.
+3. **Mid-project adoption:** Start `#0001` from active/upcoming work—do not backfill past `git log` history into closed tickets. Only distill genuinely open items from scattered TODO/plan docs without fabricating verification history.
+4. **Existing trackers:** Normalize `tickets/INDEX.md` (4-column `Ready` / `Blocked / paused`, accurate `Next ticket`) and `tickets/CLOSED.md` (newest-first, 4 columns). Move unresolved human decisions out of `Ready` into `Blocked / paused`, close locally verified work awaiting only out-of-scope human actions, deprecate clearly superseded tickets/eras into `tickets/deprecated/`, and refresh stale project-scope notes in `AGENTS.md`.
