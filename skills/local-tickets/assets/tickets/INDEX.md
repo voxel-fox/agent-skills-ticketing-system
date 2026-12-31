@@ -1,6 +1,6 @@
 # Board
 
-Scan [CLOSED.md](CLOSED.md) by Area before revisiting completed work.
+Agent-actionable Ready work and true Blocked waits only. Scan [CLOSED.md](CLOSED.md) before revisiting completed work.
 
 Next ticket: **#0001**
 

@@ -1,7 +1,7 @@
 # NNNN — Title
 
 - **Status:** open
-- **Area:** subsystem
+- **Area:** 1-2 coarse tokens (no file paths)
 - **Opened:** YYYY-MM-DD
 - **Updated:** YYYY-MM-DD
 - **Files:** key paths
