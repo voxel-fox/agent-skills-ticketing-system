@@ -28,8 +28,9 @@ Manage repository-local Markdown tickets in `tickets/` with minimal context over
 ## 3. Create and Maintain Tickets
 
 - **IDs and filenames:** Take the next `#NNNN` ID from `Next ticket` in `tickets/INDEX.md`, bump `Next ticket`, and copy `tickets/TEMPLATE.md` to `tickets/NNNN-short-slug.md`. Never delete, renumber, or reuse IDs.
+- **Orchestrator / multi-agent ownership (single-writer rule):** When an orchestrator or lead coordinates backend workers or parallel subagents, **only the orchestrator** edits `tickets/INDEX.md`, `tickets/CLOSED.md`, `tickets/deprecated/INDEX.md`, and mints `#NNNN` IDs (`Next ticket`). Workers treat their assigned `tickets/NNNN-*.md` (plus `Files:` and relevant `CLOSED.md` rows) as their brief, execute and verify, and either return results to the orchestrator or append only to their own ticket file. Keep `tickets/` outcome-level.
 - **Board sync (`tickets/INDEX.md`):**
-  - `Ready` holds strictly **agent-actionable** work (row order reflects urgency; keep `Next action` crisp).
+  - `Ready` holds strictly **agent-actionable** work (row order reflects urgency; keep `Next action` crisp). Order actively worked tickets at the top and prefix `Next action` with `In progress:` so coordinators, swarm workers, and fresh sessions can spot in-flight work without adding a separate status or lock.
   - `Blocked / paused` holds true external dependencies and unresolved human decisions—including human approvals, copy/design sign-offs, and product calls that block the agent's own scoped work. Never leave human-gated items under `Ready`, so periodic cross-repo check-ins can scan `Blocked / paused` cleanly. Record who or what is awaited, when it was raised, and the exact unblock condition.
   - Out-of-scope human actions (deploying, signing, or target-OS/hardware manual tests the agent cannot execute) do **not** block closing.
   - Keep `Updated` current on both the board and the ticket.
@@ -37,7 +38,7 @@ Manage repository-local Markdown tickets in `tickets/` with minimal context over
   - Keep `Area` to **1–2 coarse lowercase tokens** (never file lists—`- **Files:**` carries exact paths).
   - Keep `- **Files:**` updated with key paths so future sessions can read files directly without searching. Add `Related:` links selectively—only when a link warns a future reader (depends on, extends, or supersedes)—and always add the reverse link when doing so (avoid long unreciprocated link lists).
   - Keep `tickets/` strictly concise Markdown. Never store large logs, screenshots, or binary/build/test bundles (e.g., `.xcresult`) inside `tickets/`.
-- **Append-only log:** Timestamp entries with `date '+%Y-%m-%d %H:%M'` and append `- YYYY-MM-DD HH:MM — <exact-model> — <entry>` lines to `## Log` recording user direction, decisions, rejected options, and verification evidence.
+- **Append-only log:** Timestamp entries with `date '+%Y-%m-%d %H:%M'` and append `- YYYY-MM-DD HH:MM — <exact-model-id> — <entry>` lines to `## Log` recording user direction, decisions, rejected options, and verification evidence. Use lowercase hyphenated exact model IDs when known (e.g., `claude-opus-5-5`, `gemini-4-neon`, `gpt-6-astra`). Never invent generic role or harness placeholders (e.g., `execution-model` or the tool/harness name); if the runtime genuinely does not expose a model ID, write `unknown`.
 
 ## 4. Verify, Close, Reopen, and Deprecate
 
@@ -49,5 +50,5 @@ Manage repository-local Markdown tickets in `tickets/` with minimal context over
 
 ## 5. Commits
 
-- **Checkpoint early and often:** Commit checkpoint progress (`#NNNN (wip): description` mid-flight; `#NNNN: description` when complete) rather than hoarding changes for one commit at ticket close. Avoid 1-line typo spam and stage intentionally (never `git add -A` over unrelated work). Standing gates remain required before closing a ticket.
-- **Model attribution:** Leave Git `user.name` and `user.email` untouched, and include an `Agent: <exact-model>` Git trailer (exact executing model name/ID) on every agent commit so history can be filtered and compared by model.
+- **Authorized by default on working branch:** Commit early and often (`#NNNN (wip): description` mid-flight; `#NNNN: description` when complete) rather than hoarding changes for one commit at ticket close. Never push without explicit user instruction. Repositories may explicitly opt out with `ask before committing`. Avoid 1-line typo spam and stage intentionally (never `git add -A` over unrelated work). Standing gates remain required before closing a ticket.
+- **Model attribution:** Leave Git `user.name` and `user.email` untouched—never substitute fake model authors (such as `Model <org>`) for Git author or committer metadata. Record the model only in an `Agent: <exact-model-id>` Git trailer on every agent commit (lowercase hyphenated model ID when known, or `unknown` if genuinely unexposed) so history can be filtered and compared by model.
