@@ -1,6 +1,6 @@
 ---
 name: local-tickets
-description: Create and maintain repository-local Markdown tickets, a Ready/Blocked board, a closed archive, and decision logs. Use when asked to set up a local ticket tracker, manage these tickets, or do meaningful project work in a Git repository that uses `tickets/`.
+description: Create and maintain repository-local Markdown tickets, a Ready/Blocked board, a closed archive, and decision logs. Use when asked to set up a local ticket tracker, manage these tickets, or do meaningful project work in a Git repository that uses `tickets/`. Skip for one-off chores, ad-hoc file management, or non-Git folders.
 ---
 
 # Local Tickets
@@ -34,11 +34,13 @@ Manage repository-local Markdown tickets in `tickets/` with minimal context over
 - **Direct context pointers:** Keep `- **Files:**` updated with key paths so future sessions can read files directly without searching, and keep `Related:` links bidirectional so closed tickets warn readers if extended or superseded.
 - **Append-only log:** Timestamp entries with `date '+%Y-%m-%d %H:%M'` and append `- YYYY-MM-DD HH:MM — <exact-model> — <entry>` lines to `## Log` recording user direction, decisions, rejected options, and verification evidence. Omit assignees and estimates.
 
-## 4. Verify, Close, and Reopen
+## 4. Verify, Close, Reopen, and Deprecate
 
 - **Agents own the full ticket lifecycle:** The user does not edit `tickets/` manually. Keep a ticket open only while work is active, and close it as soon as every acceptance criterion is checked (`[x]`) with recorded verification evidence and standing project gates plus `git diff --check` pass.
 - **Closing:** Set `Status: closed`, refresh `Updated`, move the row from `tickets/INDEX.md` to `tickets/CLOSED.md` with `Closed`, `Area`, and a 1-line `Outcome`. Retain the ticket file and history.
 - **Reopening closed work:** When the user requests another change or reports a bug or gap on closed work, move the ticket from `tickets/CLOSED.md` back to `Ready` in `tickets/INDEX.md` (`Status: open`, refresh `Updated`, add acceptance criteria, and append a `Log` entry)—or open a bidirectionally linked follow-up ticket if the scope is distinct.
+- **Autonomous, lossless deprecation:** Deprecation is normal housekeeping that agents perform automatically without asking ticket-admin permission. When the user rejects an approach, drops a feature, or pivots product direction in conversation (whether a single ticket or an entire superseded prototype era), mark the obsolete tickets `Status: deprecated`, refresh `Updated`, remove `## Next action` if present, append a `## Log` line stating why (`Dismissed: ...` or `Superseded by #NNNN: ...`), remove the row from `tickets/INDEX.md` or `tickets/CLOSED.md`, move the file (`git mv` when tracked and committing, `mv` otherwise) into `tickets/deprecated/` (created lazily on first use—never scaffold upfront), and add a row (`| Ticket | Deprecated | Area | Reason |`) to `tickets/deprecated/INDEX.md`. Never delete or reuse `#NNNN` IDs.
+- **Distill before pruning:** Before moving superseded tickets out of active view, distill any still-applicable user rules, ruled-out directions, or retired codenames into `AGENTS.md`, the active direction ticket, or a `## Retired names` section in `tickets/deprecated/INDEX.md`, and update any stale current-scope or project-direction section in `AGENTS.md` so fresh workers never inherit obsolete goals.
 
 ## 5. Commits
 

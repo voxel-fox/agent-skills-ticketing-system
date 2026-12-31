@@ -10,6 +10,7 @@ A pure-Markdown, zero-dependency local ticketing skill (`local-tickets`) for AI 
 - **No runtime, CLI, or database:** Plain Markdown files only, with zero external dependencies.
 - **No project-management bloat:** No story points, time estimates, sprints, or assignees.
 - **Not a replacement for verification:** Tickets structure acceptance criteria and record evidence, but they do not substitute for automated tests, CI, or code review.
+- **Not for one-off chores or non-Git workflows:** Built for multi-session, Git-backed software (or text/doc) projects where decisions and verification accumulate; skip it for ad-hoc tasks like moving or organizing files.
 
 ## Philosophy
 
@@ -17,6 +18,7 @@ Agents are ephemeral; the repository is not. Every fresh session starts with no 
 
 - **Context-economical board vs. archive:** [INDEX.md](skills/local-tickets/assets/tickets/INDEX.md) holds only active work (`Ready` and `Blocked / paused`) alongside `Next action` and `Next ticket`, so an agent can scan open state in one read without listing files or opening every ticket; [CLOSED.md](skills/local-tickets/assets/tickets/CLOSED.md) indexes closed work by `Area` with one-line outcomes, and bidirectional `Related:` links warn readers when closed work is extended or superseded.
 - **Agent-owned lifecycle:** Agents open, update, close, and reopen tickets end-to-end—humans don't edit `tickets/` manually. Tickets stay open while work is active, close as soon as acceptance criteria pass, and are reopened by the agent when follow-up changes or bugs are requested.
+- **Autonomous, lossless deprecation:** When the user rejects an approach, drops a feature, or pivots product direction, agents autonomously distill durable lessons and retired codenames forward (into `AGENTS.md`, the active direction ticket, or `## Retired names` in `tickets/deprecated/INDEX.md`) and move obsolete tickets into lazily created `tickets/deprecated/` without asking permission. Nothing is deleted and IDs are never reused.
 - **Checkpoint commits:** When commits are authorized, agents commit early and often (`#NNNN (wip): ...`) rather than hoarding edits until close, keeping standing gates required before closing a ticket.
 - **Exact-model tracking:** Commits leave Git `user.name` and `user.email` untouched and add an `Agent: <exact-model>` Git trailer so history can be filtered and compared by model:
 
